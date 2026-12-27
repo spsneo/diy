@@ -11,6 +11,7 @@ Static site for my home automation & DIY hardware notes, hosted on **Cloudflare 
 ├── icon.svg                      # Favicon
 ├── robots.txt
 ├── sitemap.xml
+├── home-as-a-picture/           # post, pictures and the live demo
 └── tpa10-home-assistant/
     ├── index.html
     └── cover.png
