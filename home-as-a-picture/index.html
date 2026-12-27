@@ -49,7 +49,7 @@ footer{margin-top:84px;padding-top:28px;padding-bottom:64px;border-top:1px solid
 <h2>Cards made me read. A picture does not.</h2>
 <p>I have a 10-inch panel on the wall. My first dashboard on it was tidy, with one card for each room. It worked, but I had to read it. “2 lights on” is text. A glowing lamp is not.</p>
 <p>So each room became a drawing, and the drawing carries the news:</p>
-<ul><li><b>Lights:</b> the lamp glows, and the room’s colour gets strong.</li><li><b>Fan:</b> the blades blur when it runs.</li><li><b>Curtains:</b> the window shows open, sheer or closed.</li><li><b>AC:</b> a small flame or snowflake, only when it is on.</li></ul>
+<ul><li><b>Lights:</b> the lamp glows, and the room’s colour gets strong.</li><li><b>Fan:</b> the blades turn, and a higher speed turns them faster.</li><li><b>Curtains:</b> the window shows open, sheer or closed.</li><li><b>AC:</b> a small flame or snowflake, with warm air going up or cool air coming down.</li><li><b>TV:</b> the screen lights up. In a dark room, only the TV glows.</li><li><b>Music:</b> small notes float up.</li></ul>
 <p>The demo house has a few more things that can speak this way. The washing machine shows its minutes left. The car shows its charge. The robot vacuum leaves its dock. The plants droop when the soil is dry.</p>
 <figure class=""><img src="img/night.webp" width="1920" height="1200" alt="The dashboard at night: office, kitchen, living and hall glow in colour, the other rooms are dark" loading="lazy"><figcaption>Night. Four rooms are lit, the bedroom fan is running, and the plants need water. You saw that before you read this line.</figcaption></figure>
 
@@ -76,7 +76,8 @@ footer{margin-top:84px;padding-top:28px;padding-bottom:64px;border-top:1px solid
 <p><a href="demo/phone/">Open the phone and computer demo</a>. It picks the layout from your screen size.</p>
 
 <h2>Motion, but only if it says something</h2>
-<p>On the phone and the computer, the fan blades turn, because the fan is on. The washing turns and the robot moves, because they are working. The lamp glow grows, because your touch worked. That is all. I left out the drifting clouds and the twinkling stars. They are nice for a day, and then they are in the way.</p>
+<p>There is one rule: a thing moves only while it is on. The fan blades turn, because the fan is on. The washing turns, because the machine is working. The lamp glow slowly gets brighter and softer. When everything is off, nothing moves at all.</p>
+<p>At first, only the phone and the computer had motion. Then I tried it on the wall. It runs smoothly there too, even on a slow panel, and it makes the home feel alive. I still left out drifting clouds and twinkling stars. They say nothing about the home.</p>
 
 <h2>How it is built</h2>
 <p>It is one custom card in Home Assistant: a single JavaScript file, with no framework. The rooms are SVG drawings inside it. The card reads the state of my devices and calls the normal Home Assistant actions. The wall panel is a <a href="/tpa10-home-assistant/">locked Tuya TPA10 that I got Home Assistant running on</a>.</p>
