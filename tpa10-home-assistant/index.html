@@ -571,7 +571,7 @@ adb shell "input keyevent KEYCODE_WAKEUP &amp;&amp; am start -n com.android.docu
         <li>Type your Home Assistant server's local IP, like <code>http://192.168.x.x:8123</code> (the panel doesn't resolve <code>.local</code> addresses).</li>
         <li>Sign in with the new wall-panel user.</li>
         <li>Go to <b>Profile → Dashboard</b> and pick the dashboard you want as default.</li>
-        <li>Go to <b>Settings → Companion App</b> and turn on <b>Full Screen</b>.</li>
+        <li>Go to <b>Settings → Companion App</b> and turn on <b>Full Screen</b>. This also hides the thin Tuya strip on the left side of the screen.</li>
       </ol>
     </div>
 
@@ -589,6 +589,7 @@ adb shell cmd package set-home-activity \
 
 <span class="c"># Verify</span>
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME</pre><pre class="out">io.homeassistant.companion.android.minimal/io.homeassistant.companion.android.launch.LauncherAlias</pre></div>
+      <p class="note"><b>If the home app doesn't stick:</b> do step 1 first. On another TPA10-M2E, the command alone didn't hold. It worked after <b>Home Assistant as a Home App</b> was turned on inside the app.</p>
     </div>
     <div class="beat" data-sc="layers" data-cap="Three launchers installed — HA boots by default, KISS is your backup app drawer, Tuya stays untouched.">
       <h3>Optional: install a tiny backup launcher</h3>
@@ -614,11 +615,11 @@ adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c 
       <p>Rebooting also closes Wi-Fi ADB (port <code>5555</code>) automatically, which is actually better for security once setup is done.</p>
     </div>
 
-    <div class="beat" id="step-8" data-sc="tdark" data-cap="Dark mode keeps the panel from lighting up the room at night.">
+    <div class="beat" id="step-8" data-sc="tdark" data-cap="Dark after sunset, so the panel doesn't light up the room. Light by day, so you can read it.">
       <h2><span class="num">Step 8</span>A few dashboard tips for a 10" wall screen</h2>
       <p>You have a clean <code>1280 × 800</code> landscape screen. Designing for a wall is a bit different from designing for a phone — these four things helped the most:</p>
-      <h3 style="margin-top:36px">Stick to dark mode</h3>
-      <p>A bright white dashboard on a wall quickly turns into an annoying night-light in the evening.</p>
+      <h3 style="margin-top:36px">Dark at night, light by day</h3>
+      <p>A bright white dashboard on a wall quickly turns into an annoying night-light in the evening. But a dark one is hard to read in daylight. I started with dark mode all day, then changed it: now the panel is light by day and turns dark at sunset.</p>
     </div>
     <div class="beat" data-sc="tpop" data-cap="Keep the main screen clean and put detailed room controls inside pop-ups.">
       <h3>Simple main screen + pop-ups for details</h3>
@@ -645,7 +646,7 @@ adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c 
     <li><b>Auto-start on boot</b><span>Enable <code>LauncherAlias</code> inside HA Companion App and set it as the default Home app.</span></li>
     <li><b>Navigation &amp; backup</b><span>Enable Android gesture navigation before rebooting, and keep KISS Launcher installed as a spare.</span></li>
   </ol>
-  <footer>Tested on a MOES / Tuya TPA10-M2E running firmware V3.6.023 (Android 11). Other firmware versions may behave a bit differently. The panel screens on this page are illustrations, not actual screenshots.</footer>
+  <footer>Tested on a MOES / Tuya TPA10-M2E running firmware V3.6.023 (Android 11). Another owner <a href="https://github.com/panel-assistant/android/issues/249" style="color:inherit">confirmed the same install method</a> on a second panel with the same firmware. Other firmware versions may behave a bit differently. The panel screens on this page are illustrations, not actual screenshots.</footer>
 </div></section>
 </main>
 
