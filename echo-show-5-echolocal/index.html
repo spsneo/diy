@@ -177,7 +177,7 @@ button{font:inherit;color:inherit}
 .fin ul{list-style:none;padding:0;margin-top:40px;max-width:960px}
 .fin li{display:grid;grid-template-columns:17rem 1fr;gap:28px;padding:20px 0;border-top:1px solid var(--line)}
 .fin li b{font-size:1.2rem;line-height:1.35;display:block}
-.verdict{font-weight:700;font-size:17px}.verdict.yes{color:var(--go)}.verdict.no{color:var(--stop)}
+.verdict{font-weight:700;font-size:17px}.verdict.yes{color:var(--go)}.verdict.no{color:var(--stop)}.verdict.soft{color:var(--soft)}
 .fin footer{margin-top:72px;color:var(--soft);font-size:17px;max-width:44em}
 
 /* lines on the Echo screen appear one by one */
@@ -270,9 +270,9 @@ button{font:inherit;color:inherit}
 
     <div class="two">
       <div>
-        <div class="ver"><s>32</s> 0</div>
-        <h3>Amazon services left running</h3>
-        <p>EchoLocal installs on top of the stock Fire OS base so you keep Amazon's far-field microphone array, echo cancellation, and speaker amplifier drivers — while disabling 32 Amazon <code>init</code> entries, stopping 22 Amazon services, and running its own lightweight <code>echod</code> daemon instead. You never sign into Amazon.</p>
+        <div class="ver">22</div>
+        <h3>Amazon services stopped</h3>
+        <p>EchoLocal installs on top of the stock Fire OS base, so you keep Amazon's far-field microphone array, echo cancellation, and speaker drivers. It patches 32 <code>init</code> rules, stops 22 running Amazon services, and runs its own light <code>echod</code> daemon instead. You never sign in to Amazon. I did not check every Fire OS process that stays, which is why Step 7 blocks the internet.</p>
       </div>
       <div>
         <div class="ver">-S 512M</div>
@@ -365,18 +365,35 @@ fastboot getvar all</pre><pre class="out">&lt;SERIAL&gt;   fastboot
       </div>
       <div class="beat" data-sc="fb2" data-ext="cable" data-cap="Passing -S 512M lets Homebrew fastboot send the 28-byte overflow payload raw until it triggers.">
         <h3>Run the unlock loop</h3>
-        <p>Adding <strong><code>-S 512M</code></strong> fixes it. Because the exploit can take a few tries (returning <code>restricted on locked hw</code> until it hits, then hanging once the on-device payload takes over), run this small Python loop from inside the unzipped <code>amonet</code> folder:</p>
-        <div class="cmd"><header><span>run_fastbrick_mac.py</span></header><pre>import subprocess, sys, time
+        <p>Adding <strong><code>-S 512M</code></strong> fixes it. Because the exploit can take a few tries (returning <code>restricted on locked hw</code> until it hits, then hanging once the on-device payload takes over), run this small Python loop from inside the unzipped <code>amonet</code> folder. It first checks that a <code>CRONOS</code> Echo on pre-2026 firmware is really connected, so a loose cable can't look like success:</p>
+        <div class="cmd"><header><span>run_fastbrick_mac.py</span></header><pre>import re, subprocess, sys, time
 
 CMD = ["fastboot", "-S", "512M", "flash", "brick", "bin/fastbrick.img"]
+
+# Make sure a CRONOS Echo on pre-2026 firmware is really connected
+info = subprocess.run(["fastboot", "getvar", "all"],
+                      capture_output=True, text=True, timeout=10)
+out = (info.stdout or "") + (info.stderr or "")
+if "product: CRONOS" not in out:
+    sys.exit("No CRONOS Echo in fastboot. Check the cable and the screen.")
+year = re.search(r"lk_build_desc:.*?(20\d\d)\d{4}_", out)
+if year and int(year.group(1)) >= 2026:
+    sys.exit(f"{year.group(1)} firmware is patched. This exploit won't work.")
+
 for attempt in range(1, 21):
     print(f"Attempt {attempt}...", flush=True)
+    p = subprocess.Popen(CMD, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True)
     try:
-        r = subprocess.run(CMD, capture_output=True, text=True, timeout=10)
-        out = (r.stdout or "") + (r.stderr or "")
+        out, _ = p.communicate(timeout=10)
+        print(out.strip())
         if "eMMC-RO" in out or "Device mismatch" in out:
-            print(out); sys.exit(1)
+            sys.exit("Device error above. Stop here.")
     except subprocess.TimeoutExpired:
+        p.kill(); out, _ = p.communicate()
+        if "waiting for any device" in out.lower() or "Sending 'brick'" not in out:
+            sys.exit("Timed out with no device. The payload was NOT sent "
+                     "— check the USB cable.")
         print("Exploit triggered! Do NOT unplug — watch the Echo screen.")
         sys.exit(0)
     time.sleep(2)</pre></div>
@@ -431,7 +448,7 @@ xattr -d com.apple.quarantine echolocal
 
       <div class="beat" id="step-7" data-sc="wan" data-cap="Block WAN at the router and keep LAN open: 100% local voice assist, zero chance of phoning home.">
         <h2><span class="num">Step 7</span>Lock down privacy at your router</h2>
-        <p>Even with 32 Amazon init entries disabled and no Amazon login, the cleanest guarantee is blocking <strong>internet (WAN) access</strong> for the Echo Show's IP/MAC on your router while keeping local LAN access to Home Assistant.</p>
+        <p>Even with those Amazon services stopped and no Amazon login, the cleanest guarantee is blocking <strong>internet (WAN) access</strong> for the Echo Show's IP/MAC on your router while keeping local LAN access to Home Assistant.</p>
         <p>Local wake words, Assist pipelines, TTS announcements, dashboards, and Bluetooth proxying keep working completely offline. Only temporarily unblock WAN if you want to pull an EchoLocal update from GitHub.</p>
       </div>
     </div>
@@ -439,14 +456,16 @@ xattr -d com.apple.quarantine echolocal
 </section>
 
 <section class="fin"><div class="wrap">
-  <h2>What about my other idle speakers?</h2>
-  <p class="sub">Right after getting the Echo Show 5 working, I checked two idle Google speakers sitting in my drawer. The reality across brands is pretty stark if your main goal is the <strong>Home Assistant Voice Assist pipeline</strong>:</p>
+  <h2>Have a different device?</h2>
+  <p class="sub">I only own and tested the Echo Show 5 (2nd Gen). The rest is what the <a href="https://github.com/ygelfand/echolocal">EchoLocal</a> project and the XDA threads report. Treat it as a map of what to look into, not a tested path:</p>
   <ul>
-    <li><div><b>Older Echo Shows &amp; Dots</b><span class="verdict yes">Flashable over USB</span></div><span>Echo Dot 2nd Gen (<code>RS03QR</code>), Echo Show 5 (1st &amp; 2nd Gen), and Echo Show 8 (1st &amp; 2nd Gen) all run EchoLocal natively over USB. Sister project <a href="https://github.com/ygelfand/LANovo">LANovo</a> covers Lenovo Smart Displays &amp; Clocks too.</span></li>
-    <li><div><b>Google Home (1st Gen, H0ME)</b><span class="verdict no">Locked bootloader</span></div><span>No software unlock and no drop-in PCB for the full-size cylinder. Mute the mic and keep it as a great-sounding Cast TTS / Music Assistant speaker.</span></li>
-    <li><div><b>Google Nest Hub (7")</b><span class="verdict no">Locked bootloader</span></div><span>Can't run Assist natively, but still useful with mic muted as a Cast touchscreen dashboard (<code>cast.show_lovelace_view</code>) or doorbell camera pop-up screen.</span></li>
+    <li><div><b>Echo Show 5 (2nd Gen) · <code>cronos</code></b><span class="verdict yes">Tested by me</span></div><span>The guide above. Micro-USB, no opening, the same <code>amonet</code> exploit with <code>-S 512M</code> on a Mac.</span></li>
+    <li><div><b>Echo Show 5 (1st Gen), Echo Show 8 (1st &amp; 2nd Gen), Echo Dot 2</b><span class="verdict soft">Reported working</span></div><span>Marked supported by EchoLocal and unlocked over USB. The Show 5 1st Gen and Show 8 1st Gen use the same <code>amonet</code> exploit, so <code>-S 512M</code> should apply. I have not run these.</span></li>
+    <li><div><b>Echo Dot 3 (2018), Echo (2nd Gen)</b><span class="verdict soft">Experimental · needs opening</span></div><span>EchoLocal calls these experimental, and they have no outside USB port — you must open the case and reach the internal pads. Only for people happy to risk the device.</span></li>
+    <li><div><b>Lenovo Smart Displays, JBL Link View</b><span class="verdict soft">Different project</span></div><span>These Google Assistant displays go through the sister project <a href="https://github.com/ygelfand/LANovo">LANovo</a>, not EchoLocal. I have not looked into its steps.</span></li>
+    <li><div><b>Google Home &amp; Nest speakers</b><span class="verdict no">Locked bootloader</span></div><span>No software unlock. Some older Minis can be rescued only by swapping in a replacement board (Onju Voice, MiciMike). Otherwise keep them as Cast speakers or screens.</span></li>
   </ul>
-  <footer>Tested December 2026 with EchoLocal and amonet-cronos v2.0.2. The Echo screens on this page are illustrations, not actual screenshots.</footer>
+  <footer>I tested only the Echo Show 5 (2nd Gen) in December 2026, with EchoLocal and amonet-cronos v2.0.2. Everything about other devices is from the EchoLocal project and XDA, not tested by me. The Echo screens on this page are illustrations, not actual screenshots.</footer>
 </div></section>
 </main>
 
